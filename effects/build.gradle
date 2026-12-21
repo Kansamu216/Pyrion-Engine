@@ -1,0 +1,36 @@
+repositories { mavenCentral() }
+sourceSets {
+    opengl {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    demo {
+        compileClasspath += sourceSets.main.output + sourceSets.opengl.output
+        runtimeClasspath += sourceSets.opengl.runtimeClasspath
+    }
+}
+def os = System.getProperty("os.name").toLowerCase()
+def platform = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux"
+def cpu = System.getProperty("os.arch")
+def classifier = "natives-${platform}" + (cpu in ["aarch64","arm64"] ? "-arm64" : "")
+dependencies {
+    ["lwjgl","lwjgl-opengl","lwjgl-glfw"].each { lib ->
+        openglImplementation "org.lwjgl:${lib}:3.3.3"
+        openglRuntimeOnly "org.lwjgl:${lib}:3.3.3:${classifier}"
+    }
+}
+tasks.register('showcase', JavaExec) {
+    classpath = sourceSets.demo.runtimeClasspath
+    mainClass = "dev.kansamu.fx.demo.Showcase"
+    systemProperty 'fxStyle', providers.gradleProperty("fxStyle").getOrElse("FLOW")
+    args providers.gradleProperty("encoder").getOrElse("ffmpeg"),
+            providers.gradleProperty("movie").getOrElse(layout.buildDirectory.file("showcase.mp4").get().asFile.absolutePath)
+}
+tasks.register('verifyMotion', JavaExec) {
+    classpath = sourceSets.demo.runtimeClasspath
+    mainClass = "dev.kansamu.fx.demo.MotionCheck"
+}
+tasks.named("check") { dependsOn "verifyMotion" }
+
+tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
+tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }

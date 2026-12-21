@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="pyrion_bench"
+version="0.1.0"
+displayName="Pyrion isolated factory benchmark"
+[[dependencies.pyrion_bench]]
+modId="pyrion_kinetics"
+type="required"
+versionRange="[0.3.0-alpha.1,)"
+ordering="AFTER"
+side="CLIENT"

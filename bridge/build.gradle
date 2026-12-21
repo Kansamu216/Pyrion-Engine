@@ -1,0 +1,71 @@
+plugins { id 'net.neoforged.moddev' version '2.0.150' }
+base.archivesName = 'pyrion-kinetics'
+version = '0.3.0-alpha.4'
+def local = file(providers.gradleProperty('createApi').get())
+def create = new File(local,'create-1.21.1-6.0.11-346.jar')
+def embedded = tasks.register('createInterfaces', Sync) {
+    from(zipTree(create)) { include 'META-INF/jarjar/*.jar' }
+    into layout.buildDirectory.dir('nested')
+}
+def interfaces = fileTree(layout.buildDirectory.dir('nested')) { include '**/*.jar' }
+// Compile against Iris' own parser. Nothing from this directory goes into our jar.
+def shaderApi = rootProject.file(providers.gradleProperty('shaderApi').getOrElse('build/p1-packs/mods'))
+def iris = new File(shaderApi,'iris-neoforge-1.8.12+mc1.21.1.jar')
+def parser = tasks.register('irisInterfaces', Sync) {
+    from(zipTree(iris)) { include 'META-INF/jarjar/glsl-transformer-*.jar' }
+    into layout.buildDirectory.dir('shader-api')
+}
+def glsl = fileTree(layout.buildDirectory.dir('shader-api')) { include '**/*.jar' }
+def lib = project(':instances')
+evaluationDependsOn(':instances')
+sourceSets {
+    bench {
+        java.srcDirs += [lib.file('src/main/java'), lib.file('src/bridge/java')]
+        resources.setSrcDirs(['src/bench/templates', lib.file('src/main/templates')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.withType(JavaCompile).configureEach { dependsOn embedded, parser }
+dependencies {
+    compileOnly files(iris, new File(shaderApi,'sodium-neoforge-0.6.13+mc1.21.1.jar'), glsl)
+    compileOnly files(create,interfaces)
+    runtimeOnly files(create)
+}
+def scenario = providers.gradleProperty('scene').getOrElse('plain')
+if (!(scenario ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('Unexpected run name')
+def sandbox = rootProject.file("build/p1-runs/${scenario}")
+def verifyOnly = scenario.startsWith('verify')
+neoForge {
+    version = '21.1.268'
+    parchment { mappingsVersion = '2024.11.17'; minecraftVersion = '1.21.1' }
+    mods {
+        pyrion_kinetics { sourceSet(sourceSets.main) }
+        pyrion_bench { sourceSet(sourceSets.bench) }
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = sandbox
+            systemProperty 'pyrion.bench', 'true'
+            systemProperty 'pyrion.verify', verifyOnly.toString()
+            systemProperty 'pyrion.scene', scenario
+            systemProperty 'pyrion.forceDirect', scenario.startsWith('compat').toString()
+            systemProperty 'pyrion.packed', scenario.startsWith('hybrid').toString()
+            jvmArgument '-Xmx5G'
+            programArguments.addAll '--width', (verifyOnly?'1920':'1280'), '--height', (verifyOnly?'1080':'720')
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+tasks.named('runClient') { dependsOn 'benchClasses' }
+tasks.named('jar') {
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+sourceSets.main.resources.setSrcDirs(['src/main/templates'])
+
+tasks.named('processBenchResources') { from('src/bench/glsl') { into 'assets' } }
+
+tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
+tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }

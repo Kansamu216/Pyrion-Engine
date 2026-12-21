@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="pyrion_kinetics"
+version="0.3.0-alpha.4"
+displayName="Pyrion Engine • Kinetics"
+description="Optional Iris instancing backend for Create's Flywheel with automatic compatibility detection."
+[[mixins]]
+config="pyrion.kinetics.mixins.json"
+[[dependencies.pyrion_kinetics]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="CLIENT"
+[[dependencies.pyrion_kinetics]]
+modId="create"
+type="required"
+versionRange="[6.0.11,6.0.12)"
+ordering="AFTER"
+side="CLIENT"
+[[dependencies.pyrion_kinetics]]
+modId="flywheel"
+type="required"
+versionRange="[1.0.7,1.0.8)"
+ordering="AFTER"
+side="CLIENT"

@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.kansamu.link.iris.mixin",
+  "plugin": "dev.kansamu.link.IrisGate",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "create.MixinCreateClientEvents",
+    "create.MixinModelBlockRenderer",
+    "create.MixinNeoForgePonderClient",
+    "flw.FlwCompilationAccessor",
+    "flw.MixinFlwPrograms",
+    "flw.MixinPipelineCompiler",
+    "flw.PipelineCompilerAccessor",
+    "flw.SimpleQuadMeshAccessor",
+    "flw.vertex.MixinMeshEmitter",
+    "flw.vertex.MixinMeshHelper",
+    "iris.MixinIrisRenderingPipeline",
+    "iris.MixinPipelineManager",
+    "iris.MixinProgramDirectives",
+    "iris.MixinProgramSamplers",
+    "iris.MixinProgramSource",
+    "iris.MixinShaderPackSourceNames",
+    "iris.ProgramSetMixin",
+    "iris.MatrixAccess",
+    "iris.ShadowPass",
+    "flw.PoolAccess",
+    "flw.LightChanges",
+    "flw.LightSections",
+    "flw.PooledStride"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

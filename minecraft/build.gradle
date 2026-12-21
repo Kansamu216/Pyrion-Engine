@@ -1,0 +1,19 @@
+plugins { id 'net.neoforged.moddev' version '2.0.150' }
+
+neoForge {
+    version = '21.1.268'
+    parchment {
+        mappingsVersion = '2024.11.17'
+        minecraftVersion = '1.21.1'
+    }
+}
+dependencies { api project(':effects') }
+
+sourceSets {
+    probe { compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath }
+}
+tasks.register('verifyRigidQuads', JavaExec) {
+    classpath = sourceSets.probe.output + sourceSets.probe.compileClasspath
+    mainClass = 'dev.kansamu.fx.minecraft.RigidQuadsCheck'
+}
+tasks.named('check') { dependsOn 'verifyRigidQuads' }

@@ -1,0 +1,64 @@
+repositories { mavenCentral() }
+sourceSets {
+    probe {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+def os = System.getProperty("os.name").toLowerCase()
+def platform = os.contains('win') ? 'windows' : os.contains('mac') ? 'macos' : 'linux'
+def arch = System.getProperty('os.arch') in ['aarch64','arm64'] ? '-arm64' : ''
+dependencies {
+    ['lwjgl','lwjgl-opengl','lwjgl-glfw'].each { lib ->
+        compileOnly "org.lwjgl:${lib}:3.3.3"
+        probeImplementation "org.lwjgl:${lib}:3.3.3"
+        probeRuntimeOnly "org.lwjgl:${lib}:3.3.3:natives-${platform}${arch}"
+    }
+}
+tasks.register('probeGpu', JavaExec) {
+    classpath = sourceSets.probe.runtimeClasspath
+    mainClass = 'dev.kansamu.instances.GpuProbe'
+}
+tasks.register('probeSkin', JavaExec) {
+    group = 'verification'
+    description = 'Replay PYR1 files in a hidden OpenGL context (-PskinDir=... or --args).'
+    classpath = sourceSets.probe.runtimeClasspath
+    mainClass = 'dev.kansamu.instances.SkinProbe'
+    if (providers.gradleProperty('skinDir').isPresent()) {
+        args file(providers.gradleProperty('skinDir').get()).absolutePath
+    }
+    if (platform == 'macos') jvmArgs '-XstartOnFirstThread'
+}
+if (providers.gradleProperty('createApi').isPresent() && findProject(':minecraft') != null) {
+    def local = file(providers.gradleProperty('createApi').get())
+    def create = new File(local, 'create-1.21.1-6.0.11-346.jar')
+    def flw = new File(local, 'maven/dev/engine-room/flywheel/flywheel-neoforge-1.21.1/1.0.7/flywheel-neoforge-1.21.1-1.0.7.jar')
+    sourceSets {
+        bridge {
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+        }
+        compat {
+            compileClasspath += sourceSets.bridge.output + sourceSets.probe.output + sourceSets.main.output
+            runtimeClasspath += sourceSets.bridge.output + sourceSets.probe.runtimeClasspath
+        }
+    }
+    dependencies {
+        bridgeCompileOnly files(create, flw)
+        bridgeCompileOnly 'org.joml:joml:1.10.5'
+        compatImplementation files(create, flw)
+        compatImplementation files({ project(':minecraft').sourceSets.main.compileClasspath })
+    }
+    tasks.register('bridgeJar', Jar) {
+        archiveClassifier = 'create'
+        from sourceSets.bridge.output
+        from rootProject.file('LICENSE')
+    }
+    tasks.register('probeCreate', JavaExec) {
+        dependsOn 'bridgeJar'
+        classpath = sourceSets.compat.runtimeClasspath
+        mainClass = 'dev.kansamu.instances.CreateProbe'
+    }
+}
+
+sourceSets.main.resources.setSrcDirs(['src/main/templates'])

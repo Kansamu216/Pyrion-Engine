@@ -1,0 +1,68 @@
+plugins { id 'base' }
+
+subprojects {
+    apply plugin: 'java-library'
+    group = 'dev.kansamu.engine'
+    version = rootProject.version
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(21)
+        withSourcesJar()
+    }
+    base { archivesName = "pyrion-${project.name}" }
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+    tasks.named('jar') { from rootProject.file('LICENSE') }
+}
+
+// Experimental instance rendering is a distinct artifact until its game adapter is accepted.
+def parts = subprojects.findAll { it.name in ['boss','effects','minecraft'] }.sort { it.name }
+def profile = findProject(':minecraft') == null ? 'core' : 'runtime'
+def runtime = tasks.register('engineJar', Jar) {
+    if (profile == 'core') archiveClassifier = 'core'
+    manifest.attributes('Implementation-Title': 'Pyrion Engine', 'Implementation-Version': project.version)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    parts.each { from it.sourceSets.main.output }
+    from 'LICENSE'
+}
+def sources = tasks.register('engineSources', Jar) {
+    archiveClassifier = profile == 'core' ? 'core-sources' : 'sources'
+    parts.each { from it.sourceSets.main.allSource }
+    from 'LICENSE'
+}
+def renderer = tasks.register('rendererJar', Jar) {
+    archiveClassifier = 'opengl'
+    manifest.attributes('Implementation-Version': project.version)
+    from project(':effects').sourceSets.opengl.output
+    from 'LICENSE'
+}
+tasks.register('bundle', Sync) {
+    dependsOn 'check'
+    into layout.buildDirectory.dir("distribution/${profile}")
+    from runtime, sources, renderer
+}
+tasks.named('assemble') { dependsOn runtime, sources, renderer }
+tasks.named('check') { dependsOn subprojects.collect { it.tasks.named('check') } }
+
+// Local release copies can be used offline, including from a detached test checkout.
+if (profile == 'runtime') tasks.register('installHost') {
+    dependsOn 'bundle'
+    def host = providers.gradleProperty('host')
+    def sourceDir = layout.buildDirectory.dir("distribution/runtime")
+    def release = project.version.toString()
+    doLast {
+        def root = new File(host.get()).canonicalFile
+        if (!new File(root, 'gradle.properties').isFile()) throw new GradleException("Pass -Phost=<mod project>")
+        def dest = new File(root, ".gradle/pyrion-api/maven/dev/kansamu/engine/pyrion-engine/$release")
+        def jars = sourceDir.get().asFile.listFiles().findAll { it.name.endsWith('.jar') }
+        jars.each { src ->
+            def target = new File(dest, src.name)
+            if (target.exists() && java.nio.file.Files.mismatch(src.toPath(), target.toPath()) != -1)
+                throw new GradleException("Different contents for $target. Bump engine version first.")
+        }
+        dest.mkdirs()
+        jars.each { src ->
+            def target = new File(dest, src.name)
+            if (!target.exists()) java.nio.file.Files.copy(src.toPath(), target.toPath())
+        }
+        logger.lifecycle("Engine $release installed at $dest")
+    }
+}
