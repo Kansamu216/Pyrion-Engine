@@ -1,6 +1,6 @@
 plugins { id 'net.neoforged.moddev' version '2.0.150' }
 base.archivesName = 'pyrion-kinetics'
-version = '0.3.0-alpha.4'
+version = '0.3.0-alpha.5'
 def local = file(providers.gradleProperty('createApi').get())
 def create = new File(local,'create-1.21.1-6.0.11-346.jar')
 def embedded = tasks.register('createInterfaces', Sync) {
@@ -69,3 +69,24 @@ tasks.named('processBenchResources') { from('src/bench/glsl') { into 'assets' } 
 
 tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
 tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }
+
+// Keep the original Flywheel JAR and its MIT notice. Match Create's JarJar coordinates.
+def bundledFlywheel = 'META-INF/jarjar/flywheel-neoforge-1.21.1-1.0.7.jar'
+def bundleMetadata = tasks.register('flywheelMetadata') {
+    inputs.file(create)
+    def target = layout.buildDirectory.file('bundled/META-INF/jarjar/metadata.json')
+    outputs.file(target)
+    doLast {
+        def meta = zipTree(create).matching { include 'META-INF/jarjar/metadata.json' }.singleFile
+        def entry = new groovy.json.JsonSlurper().parse(meta).jars.find { it.path == bundledFlywheel }
+        if (!entry || entry.identifier.group != 'dev.engine-room.flywheel' || entry.version.artifactVersion != '1.0.7')
+            throw new GradleException('Expected Create with Flywheel 1.0.7')
+        entry.version.range = '[1.0.7,1.0.8)'
+        target.get().asFile.text = groovy.json.JsonOutput.toJson([jars:[entry]])
+    }
+}
+tasks.named('jar') {
+    dependsOn bundleMetadata, embedded
+    from(layout.buildDirectory.dir('nested')) { include bundledFlywheel }
+    from(layout.buildDirectory.dir('bundled')) { include 'META-INF/jarjar/metadata.json' }
+}

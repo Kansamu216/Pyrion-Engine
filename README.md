@@ -1,6 +1,6 @@
 # Pyrion Engine
 
-**源码预发布 0.2.0-alpha.3** · Kinetics 0.3.0-alpha.4 · Java 21 · Minecraft 1.21.1 · NeoForge 21.1.268 · [版本说明](CHANGELOG.md)
+**源码预发布 0.2.0-alpha.3** · Kinetics 0.3.0-alpha.5 · Java 21 · Minecraft 1.21.1 · NeoForge 21.1.268 · [版本说明](CHANGELOG.md)
 
 | 模块 | 职责 | 边界 |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | [effects](effects/) | 像素材质、图元、曲线、预算、画质、分批提交与离屏 OpenGL | 核心无游戏依赖，离屏单独打包 |
 | [minecraft](minecraft/src/main/java/dev/kansamu/fx/minecraft/) | 顶点捕获、材质提交、着色器注册和资源重载 | 不依赖本体、Create 或 Flywheel |
 | [instances](instances/) | GPU 旋转实例、Create 数据适配 | 保留在离屏测试和独立工厂基准 |
-| [bridge](bridge/README.md) | Pyrion Kinetics 0.3.0-alpha.4，Iris 实例化后端与千台工厂实测 | 可选客户端模组，复用 Create 自带的 Flywheel，已有 irisflw 时自动让出 |
+| [bridge](bridge/README.md) | Pyrion Kinetics 0.3.0-alpha.5，Iris 实例化后端与千台工厂实测 | 可选客户端模组，内置 Flywheel 1.0.7，Create 可选，已有 irisflw 时自动让出 |
 
 ## 开发构建
 

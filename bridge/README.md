@@ -1,6 +1,6 @@
-# Pyrion Kinetics 0.3.0-alpha.4
+# Pyrion Kinetics 0.3.0-alpha.5
 
-Minecraft 1.21.1，NeoForge 21.1.268。客户端在启用 Iris 光影时通过 Flywheel 提交实例。保留 Create 自带的 Flywheel。检测到 Iris Flywheel Compat 时让出后端，独立测试时只安装一种适配。
+Minecraft 1.21.1，NeoForge 21.1.268。客户端在启用 Iris 光影时通过 Flywheel 提交实例。无需另装 Flywheel。检测到 Iris Flywheel Compat 时让出后端，独立测试时只安装一种适配。
 
 ## 从源码构建
 

@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="MIT"
 [[mods]]
 modId="pyrion_kinetics"
-version="0.3.0-alpha.4"
+version="0.3.0-alpha.5"
 displayName="Pyrion Engine • Kinetics"
 description="Optional Iris instancing backend for Create's Flywheel with automatic compatibility detection."
 [[mixins]]
@@ -15,7 +15,7 @@ versionRange="[1.21.1]"
 side="CLIENT"
 [[dependencies.pyrion_kinetics]]
 modId="create"
-type="required"
+type="optional"
 versionRange="[6.0.11,6.0.12)"
 ordering="AFTER"
 side="CLIENT"
@@ -25,3 +25,4 @@ type="required"
 versionRange="[1.0.7,1.0.8)"
 ordering="AFTER"
 side="CLIENT"
+
