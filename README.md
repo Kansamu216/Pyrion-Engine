@@ -1,21 +1,39 @@
 # Pyrion Engine · Kinetics
 
-Kinetics 是面向玩家的客户端渲染组件，让使用飞轮（Flywheel）的机械在开启 Iris 光影时也能使用实例化渲染。
+English | [简体中文](README.zh-CN.md)
 
-**[下载 pyrion-kinetics-0.3.0-alpha.5.jar](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)** · [版本说明](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
+Pyrion Engine is a Java 21 engine for boss animation, effects and rendering, built for Minecraft 1.21.1 and NeoForge. This repository also hosts **Pyrion Kinetics**, a client-side add-on that keeps Flywheel-powered machines instanced while Iris shaders are enabled.
 
-Minecraft Java 1.21.1 · NeoForge 21.1.268 起（21.1.x）· Java 21
+## Pyrion Kinetics
 
-## 安装
+**Download [pyrion-kinetics-0.3.0-alpha.5.jar](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)** · [Release notes](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
 
-**只放进客户端的 `mods`。** 无需 [WWP 本体](https://github.com/Kansamu216/Wandering-Woods-Pyrion)、[Combat](https://github.com/Kansamu216/Pyrion-Combat) 或机械动力。升级时移除旧版 Kinetics。
+Minecraft Java 1.21.1 · NeoForge 21.1.268+ (21.1.x) · Java 21 · Client-side only
 
-## 飞轮和机械动力怎么装？
+Kinetics provides an Iris-compatible instancing backend for Flywheel, so machines and moving contraptions can stay GPU-instanced with shaders enabled.
 
-| 使用场景 | 安装方式 |
+### Installation
+
+Install Kinetics in the client's `mods` folder only. It does not require [Wandering Woods: Pyrion](https://github.com/Kansamu216/Wandering-Woods-Pyrion), [Pyrion Combat](https://github.com/Kansamu216/Pyrion-Combat) or Create. Remove the previous Kinetics version when upgrading.
+
+| Setup | How to install |
 | --- | --- |
-| 没有机械动力 | Kinetics 自带 Flywheel 1.0.7，直接安装即可。 |
-| 已装机械动力 | 搭配 Create 6.0.11。实测的 6.0.11-346 同样内置飞轮，NeoForge 只加载一份，无需另装。 |
-| 开启光影 | 配合 Iris 和 Sodium 使用。若已安装 Iris Flywheel Compat，Kinetics 会让出渲染后端。 |
+| No Create | Kinetics includes Flywheel 1.0.7. Install Kinetics by itself. |
+| With Create | Use Create 6.0.11. The tested 6.0.11-346 build also includes Flywheel; NeoForge loads a single copy. |
+| With shaders | Install Iris and Sodium. If Iris Flywheel Compat is already installed, Kinetics automatically yields the rendering backend. |
 
-[构建与测试](bridge/README.md) · [MIT 许可](LICENSE) · [Iris Flywheel Compat 许可](bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)
+## Pyrion Engine
+
+The engine libraries are embedded in Wandering Woods: Pyrion. Do not install them as mods.
+
+| Module | Role |
+| --- | --- |
+| [boss](boss/) | Motion blending, foot planting, timelines, hit geometry, attack selection and attack memory. |
+| [effects](effects/) | Pixel materials, primitives, curves, budgets, quality levels, batching and offscreen OpenGL. |
+| [minecraft](minecraft/) | Vertex capture, material submission, shader registration and resource reload. |
+| [instances](instances/) | GPU-transform instances and Create data adapters. |
+| [bridge](bridge/) | Pyrion Kinetics, the Iris instancing backend and factory benchmarks. |
+
+Build and test instructions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Chinese). Kinetics internals and benchmarks are described in [bridge/README.md](bridge/README.md) (Chinese).
+
+[Changelog](CHANGELOG.md) · [Contributing (Chinese)](CONTRIBUTING.md) · [MIT License](LICENSE) · [Iris Flywheel Compat license](bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)
