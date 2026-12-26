@@ -1,39 +1,55 @@
-# Pyrion Engine · Kinetics
+# Pyrion Engine
 
-English | [简体中文](README.zh-CN.md)
+Pyrion Engine is a Java 21 runtime for boss motion, pixel-styled effects,
+instance rendering, and Minecraft 1.21.1 / NeoForge 21.1.x integration.
 
-Pyrion Engine is a Java 21 engine for boss animation, effects and rendering, built for Minecraft 1.21.1 and NeoForge. This repository also hosts **Pyrion Kinetics**, a client-side add-on that keeps Flywheel-powered machines instanced while Iris shaders are enabled.
+This repository also provides **Pyrion Kinetics**, an optional client mod that
+keeps Flywheel-powered machines instanced when Iris shaders are enabled.
 
-## Pyrion Kinetics
+## Download
 
-**Download [pyrion-kinetics-0.3.0-alpha.5.jar](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)** · [Release notes](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
+- [Kinetics release](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
+- [Kinetics JAR](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)
 
-Minecraft Java 1.21.1 · NeoForge 21.1.268+ (21.1.x) · Java 21 · Client-side only
+## Installation
 
-Kinetics provides an Iris-compatible instancing backend for Flywheel, so machines and moving contraptions can stay GPU-instanced with shaders enabled.
+Kinetics is client-side only. Put the JAR in the client `mods` folder.
 
-### Installation
-
-Install Kinetics in the client's `mods` folder only. It does not require [Wandering Woods: Pyrion](https://github.com/Kansamu216/Wandering-Woods-Pyrion), [Pyrion Combat](https://github.com/Kansamu216/Pyrion-Combat) or Create. Remove the previous Kinetics version when upgrading.
-
-| Setup | How to install |
+| Setup | Required installation |
 | --- | --- |
-| No Create | Kinetics includes Flywheel 1.0.7. Install Kinetics by itself. |
-| With Create | Use Create 6.0.11. The tested 6.0.11-346 build also includes Flywheel; NeoForge loads a single copy. |
-| With shaders | Install Iris and Sodium. If Iris Flywheel Compat is already installed, Kinetics automatically yields the rendering backend. |
+| No Create | Install Kinetics. It supplies the compatible Flywheel path. |
+| With Create | Install Create. Do not add a second Flywheel copy. |
+| With Iris | Install Iris and Sodium. Kinetics provides the compatible backend. |
+| With Iris Flywheel Compat | Kinetics yields when the existing compat layer owns the backend. |
 
-## Pyrion Engine
+Kinetics does not require Wandering Woods: Pyrion or Pyrion Combat.
 
-The engine libraries are embedded in Wandering Woods: Pyrion. Do not install them as mods.
+## Engine modules
 
-| Module | Role |
+| Module | Purpose |
 | --- | --- |
-| [boss](boss/) | Motion blending, foot planting, timelines, hit geometry, attack selection and attack memory. |
-| [effects](effects/) | Pixel materials, primitives, curves, budgets, quality levels, batching and offscreen OpenGL. |
-| [minecraft](minecraft/) | Vertex capture, material submission, shader registration and resource reload. |
-| [instances](instances/) | GPU-transform instances and Create data adapters. |
-| [bridge](bridge/) | Pyrion Kinetics, the Iris instancing backend and factory benchmarks. |
+| `boss` | Motion blending, timelines, attack selection, hit geometry, and attack memory |
+| `effects` | Pixel materials, curves, effect budgets, batching, and OpenGL probes |
+| `minecraft` | Minecraft rendering hooks, resources, and shader integration |
+| `instances` | GPU transforms and Create data adapters |
+| `bridge` | Kinetics, Iris compatibility, and factory benchmarks |
 
-Build and test instructions are in [CONTRIBUTING.md](CONTRIBUTING.md) (Chinese). Kinetics internals and benchmarks are described in [bridge/README.md](bridge/README.md) (Chinese).
+The engine libraries are used by the main mod build. Players only install the
+Kinetics client JAR when they need the separate Flywheel and Iris compatibility
+path.
 
-[Changelog](CHANGELOG.md) · [Contributing (Chinese)](CONTRIBUTING.md) · [MIT License](LICENSE) · [Iris Flywheel Compat license](bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)
+## Build
+
+```powershell
+.\gradlew.bat clean build
+```
+
+Build outputs are written to the module `build/libs` directories.
+
+## License
+
+- Source code: [MIT](LICENSE)
+- Iris Flywheel Compat notices:
+  [bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt](bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)
+
+中文说明请参阅 [README.zh-CN.md](README.zh-CN.md)。
