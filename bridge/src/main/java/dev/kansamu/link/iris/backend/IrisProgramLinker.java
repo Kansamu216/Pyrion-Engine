@@ -76,7 +76,7 @@ public class IrisProgramLinker extends ProgramLinker {
     }
 
     private LinkResult linkInternal(List<GlShader> shaders, Consumer<GlProgram> preLink) {
-
+        
         WorldRenderingPipeline pipeline = Iris.getPipelineManager().getPipelineNullable();
 
         String vertexSource = null;

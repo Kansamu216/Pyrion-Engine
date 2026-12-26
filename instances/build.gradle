@@ -60,5 +60,3 @@ if (providers.gradleProperty('createApi').isPresent() && findProject(':minecraft
         mainClass = 'dev.kansamu.instances.CreateProbe'
     }
 }
-
-sourceSets.main.resources.setSrcDirs(['src/main/templates'])

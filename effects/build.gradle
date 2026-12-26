@@ -31,6 +31,3 @@ tasks.register('verifyMotion', JavaExec) {
     mainClass = "dev.kansamu.fx.demo.MotionCheck"
 }
 tasks.named("check") { dependsOn "verifyMotion" }
-
-tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
-tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }

@@ -21,7 +21,7 @@ evaluationDependsOn(':instances')
 sourceSets {
     bench {
         java.srcDirs += [lib.file('src/main/java'), lib.file('src/bridge/java')]
-        resources.setSrcDirs(['src/bench/templates', lib.file('src/main/templates')])
+        resources.srcDir lib.file('src/main/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -62,13 +62,6 @@ tasks.named('runClient') { dependsOn 'benchClasses' }
 tasks.named('jar') {
     duplicatesStrategy = DuplicatesStrategy.FAIL
 }
-
-sourceSets.main.resources.setSrcDirs(['src/main/templates'])
-
-tasks.named('processBenchResources') { from('src/bench/glsl') { into 'assets' } }
-
-tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
-tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }
 
 // Keep the original Flywheel JAR and its MIT notice. Match Create's JarJar coordinates.
 def bundledFlywheel = 'META-INF/jarjar/flywheel-neoforge-1.21.1-1.0.7.jar'
