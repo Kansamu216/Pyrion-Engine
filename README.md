@@ -8,8 +8,8 @@ keeps Flywheel-powered machines instanced when Iris shaders are enabled.
 
 ## Download
 
-- [Kinetics release](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
-- [Kinetics JAR](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)
+- [Kinetics release](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-beta.1)
+- [Kinetics JAR](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-beta.1/pyrion-kinetics-0.3.0-beta.1.jar)
 
 ## Installation
 
@@ -18,7 +18,7 @@ Kinetics is client-side only. Put the JAR in the client `mods` folder.
 | Setup | Required installation |
 | --- | --- |
 | No Create | Install Kinetics. It supplies the compatible Flywheel path. |
-| With Create | Install Create. Do not add a second Flywheel copy. |
+| With Create | Use Create 6.0.11 for NeoForge 1.21.1. Do not add a second Flywheel copy. |
 | With Iris | Install Iris and Sodium. Kinetics provides the compatible backend. |
 | With Iris Flywheel Compat | Kinetics yields when the existing compat layer owns the backend. |
 
@@ -44,7 +44,7 @@ path.
 .\gradlew.bat clean build
 ```
 
-Build outputs are written to the module `build/libs` directories.
+For Kinetics, add `-PcreateApi=<directory>` and `-PshaderApi=<directory>` to the Gradle command and run `:bridge:check`. The first directory supplies Create 6.0.11-346. The second supplies Iris 1.8.12 and Sodium 0.6.13 for 1.21.1. The client JAR is in `bridge/build/libs`.
 
 ## License
 

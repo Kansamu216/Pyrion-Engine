@@ -1,6 +1,6 @@
 plugins { id 'net.neoforged.moddev' version '2.0.150' }
 base.archivesName = 'pyrion-kinetics'
-version = '0.3.0-alpha.5'
+version = '0.3.0-beta.1'
 def local = file(providers.gradleProperty('createApi').get())
 def create = new File(local,'create-1.21.1-6.0.11-346.jar')
 def embedded = tasks.register('createInterfaces', Sync) {
@@ -19,15 +19,21 @@ def glsl = fileTree(layout.buildDirectory.dir('shader-api')) { include '**/*.jar
 def lib = project(':instances')
 evaluationDependsOn(':instances')
 sourceSets {
+    main.resources.srcDir 'src/main/templates'
     bench {
         java.srcDirs += [lib.file('src/main/java'), lib.file('src/bridge/java')]
-        resources.srcDir lib.file('src/main/resources')
+        resources.srcDirs 'src/bench/templates', lib.file('src/main/templates'), lib.file('src/main/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
 }
+tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
+tasks.named('processBenchResources') { from('src/bench/glsl') { into 'assets' } }
+tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }
 tasks.withType(JavaCompile).configureEach { dependsOn embedded, parser }
 dependencies {
+    implementation project(':material-capability')
+    implementation project(':rendering-a')
     compileOnly files(iris, new File(shaderApi,'sodium-neoforge-0.6.13+mc1.21.1.jar'), glsl)
     compileOnly files(create,interfaces)
     runtimeOnly files(create)
@@ -80,6 +86,55 @@ def bundleMetadata = tasks.register('flywheelMetadata') {
 }
 tasks.named('jar') {
     dependsOn bundleMetadata, embedded
+    [':material-capability', ':rendering-a'].each { module ->
+        def archive = project(module).tasks.named('jar', Jar).flatMap { it.archiveFile }
+        from(zipTree(archive)) {
+            exclude 'META-INF/MANIFEST.MF', 'LICENSE'
+        }
+    }
     from(layout.buildDirectory.dir('nested')) { include bundledFlywheel }
     from(layout.buildDirectory.dir('bundled')) { include 'META-INF/jarjar/metadata.json' }
+}
+
+tasks.register('bridgeFrameContractUnitCheck', JavaExec) {
+    group = 'verification'
+    description = 'Run CPU-only bridge frame revision checks.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.output + sourceSets.main.output + project(':rendering-a').sourceSets.main.output
+    mainClass = 'dev.kansamu.link.iris.backend.BridgeFrameContractUnitCheck'
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+// Check the packaged mod even when processResources silently skips an unmapped directory.
+def bridgeJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+tasks.register('verifyBridgeJar') {
+    group = 'verification'
+    inputs.file(bridgeJar)
+    doLast {
+        new java.util.zip.ZipFile(bridgeJar.get().asFile).withCloseable { zip ->
+            def required = { String path ->
+                def entry = zip.getEntry(path)
+                if (!entry || entry.size <= 0) throw new GradleException("Missing or empty Kinetics entry: $path")
+                entry
+            }
+            required('META-INF/neoforge.mods.toml')
+            required('META-INF/licenses/iris-flywheel-compat.txt')
+            required('META-INF/jarjar/metadata.json')
+            required(bundledFlywheel)
+            ['light.glsl', 'main.frag', 'main.vert', 'vertex_input.vert', 'vertex_ext_input.vert'].each {
+                required("assets/flywheel/flywheel/internal/pyrion_iris/$it")
+            }
+            def config = required('pyrion.kinetics.mixins.json')
+            def mixins = new groovy.json.JsonSlurper().parse(zip.getInputStream(config))
+            required(mixins.plugin.replace('.', '/') + '.class')
+            mixins.client.each { required((mixins.package + '.' + it).replace('.', '/') + '.class') }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'bridgeFrameContractUnitCheck', 'verifyBridgeJar'
 }

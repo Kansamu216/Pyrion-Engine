@@ -1,0 +1,26 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Dependency-free development diagnostics for draw-level material capabilities.'
+
+tasks.register('materialCapabilityUnitCheck', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dev.kansamu.engine.material.MaterialCapabilityUnitCheck'
+}
+
+tasks.register('materialVertexLayoutCheck', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dev.kansamu.engine.material.MaterialVertexLayoutUnitCheck'
+    systemProperty 'pyrion.engine.root', rootProject.projectDir.absolutePath
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('materialCapabilityUnitCheck'), tasks.named('materialVertexLayoutCheck')
+}

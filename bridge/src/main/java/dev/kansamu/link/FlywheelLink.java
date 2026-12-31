@@ -14,6 +14,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import dev.kansamu.engine.material.MaterialCapabilityDiagnostics;
 
 /** Install the optional shader bridge before Flywheel freezes its backend registry. */
 @Mod(value="pyrion_kinetics",dist=Dist.CLIENT)
@@ -66,6 +67,7 @@ public final class FlywheelLink {
         event.getDispatcher().register(Commands.literal("pyrionrender").executes(context -> {
             var state=current();
             context.getSource().sendSuccess(() -> Component.literal(state.backend()+" · "+state.status()),false);
+            context.getSource().sendSuccess(() -> Component.literal(MaterialCapabilityDiagnostics.structuredSummary()), false);
             return state.visualizing()?1:0;
         }));
     }

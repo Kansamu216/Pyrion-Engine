@@ -18,6 +18,10 @@ import dev.engine_room.flywheel.backend.gl.TextureBuffer;
 import dev.engine_room.flywheel.backend.gl.array.GlVertexArray;
 import dev.engine_room.flywheel.lib.material.SimpleMaterial;
 import dev.kansamu.link.iris.flywheel.IrisFlwCompatGlProgramBase;
+import dev.kansamu.engine.material.MaterialCapabilityDiagnostics;
+import dev.kansamu.engine.material.MaterialCapabilityState;
+import dev.kansamu.engine.material.MaterialReasonCode;
+import dev.kansamu.rendering.a.PassKind;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -84,9 +88,10 @@ final class WorkshopDraws extends DrawManager<InstancedInstancer<?>> {
         }
         pool.flush();
         SectionUpload.flush(light, lighting);
+        boolean shadow = IrisApi.getInstance().isRenderingShadowPass();
+        BridgeFrameContract.read(shadow ? PassKind.SHADOW : PassKind.MAIN);
         if (solid.isEmpty() && translucent.isEmpty()) return;
 
-        boolean shadow = IrisApi.getInstance().isRenderingShadowPass();
         stats.begin(shadow);
         Uniforms.bindAll();
         vao.bindForDraw();
@@ -116,6 +121,11 @@ final class WorkshopDraws extends DrawManager<InstancedInstancer<?>> {
         try {
             for (var draw : queue) {
                 var material = draw.material();
+                MaterialCapabilityDiagnostics.recordDraw(
+                        shadow,
+                        MaterialCapabilityState.ABSENT,
+                        MaterialReasonCode.FLAGS_DISABLED
+                );
                 boolean reuse = bound != null && material == state && group.equals(draw.groupKey);
                 if (!reuse) {
                     if (bound != null) { bound.clear(); bound = null; }
@@ -143,8 +153,9 @@ final class WorkshopDraws extends DrawManager<InstancedInstancer<?>> {
     }
 
     private static void requireLinked(IrisFlwCompatGlProgramBase program) {
-        if (program == null || program == IrisFlwCompatGlProgramBase.Invalid.INSTANCE)
+        if (program == null || program == IrisFlwCompatGlProgramBase.Invalid.INSTANCE) {
             throw new IllegalStateException("Missing Iris program. Rebuild with fallback to avoid invisible machines.");
+        }
     }
 
     private void composite(boolean shadow) {
@@ -172,6 +183,11 @@ final class WorkshopDraws extends DrawManager<InstancedInstancer<?>> {
             for (var group : groups.entrySet()) for (var stage : group.getValue().int2ObjectEntrySet()) {
                 var texture = ModelBakery.BREAKING_LOCATIONS.get(stage.getIntKey());
                 for (var entry : stage.getValue()) for (var draw : entry.getFirst().draws()) {
+                    MaterialCapabilityDiagnostics.recordDraw(
+                            IrisApi.getInstance().isRenderingShadowPass(),
+                            MaterialCapabilityState.ABSENT,
+                            MaterialReasonCode.FLAGS_DISABLED
+                    );
                     CommonCrumbling.applyCrumblingProperties(material, draw.material());
                     var program = programs.get(group.getKey().instanceType(), ContextShader.CRUMBLING,
                             material, OitMode.OFF, IrisApi.getInstance().isRenderingShadowPass());
@@ -199,6 +215,10 @@ final class WorkshopDraws extends DrawManager<InstancedInstancer<?>> {
 
     @Override public void triggerFallback() {
         if (IrisInstancingPrograms.get() != programs) return;
+        MaterialCapabilityDiagnostics.recordFailure(
+                IrisApi.getInstance().isRenderingShadowPass(),
+                MaterialReasonCode.RUNTIME_FAILURE
+        );
         PyrionBackend.LOGGER.error("Retiring Pyrion shader backend until the next resource reload");
         IrisInstancingPrograms.kill();
         Minecraft.getInstance().levelRenderer.allChanged();

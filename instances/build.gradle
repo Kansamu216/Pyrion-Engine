@@ -1,5 +1,6 @@
 repositories { mavenCentral() }
 sourceSets {
+    main.resources.srcDir 'src/main/templates'
     probe {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
@@ -29,6 +30,17 @@ tasks.register('probeSkin', JavaExec) {
     }
     if (platform == 'macos') jvmArgs '-XstartOnFirstThread'
 }
+tasks.register('rotorBatchUnitCheck', JavaExec) {
+    group = 'verification'
+    description = 'Run CPU-only instance dirty tracking checks.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'dev.kansamu.instances.RotorBatchUnitCheck'
+}
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+tasks.named('check') { dependsOn 'rotorBatchUnitCheck' }
 if (providers.gradleProperty('createApi').isPresent() && findProject(':minecraft') != null) {
     def local = file(providers.gradleProperty('createApi').get())
     def create = new File(local, 'create-1.21.1-6.0.11-346.jar')

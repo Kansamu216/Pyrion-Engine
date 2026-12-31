@@ -32,12 +32,15 @@ import org.jetbrains.annotations.Nullable;
 import dev.kansamu.link.iris.backend.PyrionBackend;
 import dev.kansamu.link.iris.accessors.IrisRenderingPipelineAccessor;
 import dev.kansamu.link.iris.accessors.ProgramDirectivesAccessor;
+import dev.kansamu.link.iris.accessors.ProgramSetAccessor;
 import dev.kansamu.link.iris.accessors.ProgramSourceAccessor;
 import dev.kansamu.link.iris.flywheel.IrisFlwCompatGlProgram;
 import dev.kansamu.link.iris.flywheel.IrisFlwCompatGlProgramBase;
 
 import dev.kansamu.link.iris.mixin.flw.FlwCompilationAccessor;
 import dev.kansamu.link.iris.transformer.GlslTransformerVertPatcher;
+import dev.kansamu.engine.material.MaterialCapabilityDiagnostics;
+import dev.kansamu.engine.material.MaterialReasonCode;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -66,10 +69,18 @@ public class IrisProgramLinker extends ProgramLinker {
         LinkResult linkResult = linkInternal(shaders, preLink);
         if (linkResult == null) {
             PyrionBackend.LOGGER.warn("Skipping Iris/Flywheel shader because no matching Iris program source was available.");
+            MaterialCapabilityDiagnostics.recordFailure(
+                    net.irisshaders.iris.api.v0.IrisApi.getInstance().isRenderingShadowPass(),
+                    MaterialReasonCode.PROGRAM_SOURCE_MISSING
+            );
             return IrisFlwCompatGlProgramBase.Invalid.INSTANCE;
         }
         if (linkResult instanceof LinkResult.Failure failure) {
             PyrionBackend.LOGGER.error("Skipping Iris/Flywheel shader after link failure: {}", failure.failure());
+            MaterialCapabilityDiagnostics.recordFailure(
+                    net.irisshaders.iris.api.v0.IrisApi.getInstance().isRenderingShadowPass(),
+                    MaterialReasonCode.PROGRAM_LINK_FAILED
+            );
             return IrisFlwCompatGlProgramBase.Invalid.INSTANCE;
         }
         return linkResult.unwrap();
@@ -218,6 +229,15 @@ public class IrisProgramLinker extends ProgramLinker {
     }
 
     protected Optional<ProgramSource> getProgramSourceReference(ProgramSet programSet, String flwShaderName, boolean isShadow, boolean isEmbedded, boolean crumbling){
+
+        if (programSet instanceof ProgramSetAccessor accessor) {
+            Optional<ProgramSource> ownSource = isShadow
+                    ? accessor.getShadowFlw()
+                    : accessor.getGbuffersFlw();
+            if (ownSource.isPresent()) {
+                return ownSource;
+            }
+        }
 
         // Tessellation is currently not supported
         var resolver = resolvers.computeIfAbsent(programSet, ProgramFallbackResolver::new);

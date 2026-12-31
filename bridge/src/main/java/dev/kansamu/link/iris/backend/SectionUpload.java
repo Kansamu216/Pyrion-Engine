@@ -12,6 +12,7 @@ final class SectionUpload {
     static void flush(InstancedLight light, LightStorage storage) {
         var changed = ((LightChanges)(Object)storage).pyrion$changed();
         if (!changed.isEmpty()) {
+            BridgeFrameContract.noteLightWrite();
             var gpu = ((LightSections)(Object)light).pyrion$sections();
             int n = storage.capacity();
             long bytes = (long)n * SECTION_SIZE_BYTES;

@@ -12,6 +12,7 @@ import dev.engine_room.flywheel.backend.glsl.SourceComponent;
 import dev.engine_room.flywheel.backend.util.AtomicReferenceCounted;
 import org.jetbrains.annotations.Nullable;
 import dev.kansamu.link.iris.flywheel.IrisFlwCompatGlProgramBase;
+import dev.kansamu.engine.material.MaterialCapabilityDiagnostics;
 
 import java.util.List;
 
@@ -52,6 +53,9 @@ public class IrisInstancingPrograms extends AtomicReferenceCounted {
     }
 
     public static void setInstance(@Nullable IrisInstancingPrograms newInstance) {
+        if (newInstance != null) {
+            MaterialCapabilityDiagnostics.reset();
+        }
         if (instance != null) {
             instance.release();
         }

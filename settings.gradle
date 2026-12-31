@@ -1,5 +1,5 @@
 pluginManagement { repositories { gradlePluginPortal() } }
 rootProject.name = 'pyrion-engine'
-include 'boss', 'effects', 'instances'
+include 'boss', 'effects', 'instances', 'rendering-a', 'material-capability'
 if (!providers.gradleProperty('coreOnly').isPresent()) include 'minecraft'
 if (providers.gradleProperty('createApi').isPresent() && !providers.gradleProperty('coreOnly').isPresent()) include 'bridge'

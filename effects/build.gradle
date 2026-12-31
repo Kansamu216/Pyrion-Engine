@@ -1,4 +1,6 @@
 repositories { mavenCentral() }
+tasks.named('processResources') { from('src/main/glsl') { into 'assets' } }
+tasks.named('sourcesJar') { from('src/main/glsl') { into 'glsl' } }
 sourceSets {
     opengl {
         compileClasspath += sourceSets.main.output

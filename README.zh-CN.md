@@ -4,7 +4,7 @@
 
 Kinetics 是面向玩家的客户端渲染组件，让使用飞轮（Flywheel）的机械在开启 Iris 光影时也能使用实例化渲染。
 
-**[下载 pyrion-kinetics-0.3.0-alpha.5.jar](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-alpha.5/pyrion-kinetics-0.3.0-alpha.5.jar)** · [版本说明](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-alpha.5)
+**[下载 pyrion-kinetics-0.3.0-beta.1.jar](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-beta.1/pyrion-kinetics-0.3.0-beta.1.jar)** · [版本说明](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-beta.1)
 
 Minecraft Java 1.21.1 · NeoForge 21.1.268 起（21.1.x）· Java 21
 

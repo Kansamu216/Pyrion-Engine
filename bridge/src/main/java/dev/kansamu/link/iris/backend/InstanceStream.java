@@ -39,6 +39,7 @@ final class InstanceStream<I extends Instance> extends InstancedInstancer<I> {
     @Override public void updateBuffer() {
         int n = instances.size();
         if (gpu == null || n == 0 || changed.isEmpty()) return;
+        BridgeFrameContract.noteInstanceMirrorWrite();
         if (n > capacity) {
             int newCapacity = Math.addExact(n, Math.max(16, n / 2));
             MemoryBlock next = MemoryBlock.calloc(newCapacity, stride);

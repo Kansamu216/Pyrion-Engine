@@ -1,10 +1,10 @@
-# Pyrion Engine · Kinetics 0.3.0-alpha.5
+# Pyrion Engine · Kinetics 0.3.0-beta.1
 
 用于 Minecraft 1.21.1、NeoForge 21.1.268、内置 Flywheel 1.0.7。Create 可选，联测版本 6.0.11-346。本轮实测用 Iris 1.8.12、Sodium 0.6.13，以及 Complementary、BSL、Photon 和 MakeUp。主引擎 0.2.0-alpha.3 和游戏本体不需要替换。客户端适配在 bridge 单独构建。
 
 ## 使用
 
-- 无需另装 Flywheel。使用光影时与 Iris、Sodium 一起安装 bridge/build/libs/pyrion-kinetics-0.3.0-alpha.5.jar。不要重复安装旧版 Link。测试 Pyrion 独立后端时不装 Iris Flywheel Compat。
+- 无需另装 Flywheel。使用光影时与 Iris、Sodium 一起安装 bridge/build/libs/pyrion-kinetics-0.3.0-beta.1.jar。不要重复安装旧版 Link。测试 Pyrion 独立后端时不装 Iris Flywheel Compat。
 - 在 Flywheel 设置为 DEFAULT 的情况下，开光影进世界后用 /pyrionrender 核对 pyrion:iris_instancing。无光影时通过 Flywheel 的支持检查回到其普通后端。手动选择 off 不会被强制覆盖。
 - 已安装 irisflw 时，IrisGate 跳过兼容 Mixin，FlywheelLink 跳过后端注册，保持原插件负责实例化。实测为 irisflw:iris_instancing。卸下该模组并重启即可单独测试 Pyrion。flywheel:off 表示没有实例化加速。
 

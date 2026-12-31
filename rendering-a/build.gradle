@@ -1,0 +1,11 @@
+tasks.register('renderingProbe', JavaExec) {
+    group = 'verification'
+    description = 'Run the minimal Iris/Flywheel rendering boundary probe.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'dev.kansamu.rendering.a.RenderProbeMain'
+    args 'self-check'
+}
+
+tasks.named('check') {
+    dependsOn 'renderingProbe'
+}
