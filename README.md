@@ -1,23 +1,20 @@
 # Pyrion Engine
 
-Pyrion Engine is a Java 21 runtime for boss motion, pixel-styled effects,
-instance rendering, and Minecraft 1.21.1 / NeoForge 21.1.x integration.
+Pyrion Engine powers boss animations, attack timing and pixel effects in Wandering Woods: Pyrion. The main mod includes the engine runtime.
 
-This repository also provides **Pyrion Kinetics**, an optional client mod that
-keeps Flywheel-powered machines instanced when Iris shaders are enabled.
+**Pyrion Kinetics** is the optional client mod in this repository. It keeps Flywheel instancing active with Iris shaders, including on Create machines.
 
-## Download
-
-- [Kinetics release](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-beta.1)
-- [Kinetics JAR](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-beta.1/pyrion-kinetics-0.3.0-beta.1.jar)
+[Download Beta 1](https://github.com/Kansamu216/Pyrion-Engine/releases/tag/kinetics-v0.3.0-beta.1) · [Changelog](CHANGELOG.md) · [简体中文](README.zh-CN.md)
 
 ## Installation
 
-Kinetics is client-side only. Put the JAR in the client `mods` folder.
+Use Minecraft 1.21.1, Java 21 and NeoForge 21.1.268 or later in the 21.1.x series.
+
+[Download the Kinetics JAR](https://github.com/Kansamu216/Pyrion-Engine/releases/download/kinetics-v0.3.0-beta.1/pyrion-kinetics-0.3.0-beta.1.jar). Kinetics is client-side only. Put the JAR in the client `mods` folder.
 
 | Setup | Required installation |
 | --- | --- |
-| No Create | Install Kinetics. It supplies the compatible Flywheel path. |
+| No Create | Install Kinetics. It includes Flywheel 1.0.7. |
 | With Create | Use Create 6.0.11 for NeoForge 1.21.1. Do not add a second Flywheel copy. |
 | With Iris | Install Iris and Sodium. Kinetics provides the compatible backend. |
 | With Iris Flywheel Compat | Kinetics yields when the existing compat layer owns the backend. |
@@ -51,5 +48,3 @@ For Kinetics, add `-PcreateApi=<directory>` and `-PshaderApi=<directory>` to the
 - Source code: [MIT](LICENSE)
 - Iris Flywheel Compat notices:
   [bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt](bridge/src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)
-
-中文说明请参阅 [README.zh-CN.md](README.zh-CN.md)。
