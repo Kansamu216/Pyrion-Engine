@@ -7,7 +7,7 @@
 - [CreateRotors](src/bridge/java/dev/kansamu/instances/CreateRotors.java) 实现 Flywheel 的 Instancer 和 InstanceHandle。渲染工作线程完成后再调用 drain。重复变更合并，支持隐藏、恢复、同一引擎内的分组转移和删除。
 - [CreateRotor](src/bridge/java/dev/kansamu/instances/CreateRotor.java) 从 Create 的 RotatingInstance 读取位置、轴、初始方向、转速、相位、颜色、光照和覆盖层。
 - [RotorBatch](src/main/java/dev/kansamu/instances/RotorBatch.java) 为每个网格和材质组保存连续的 64 字节记录。删除用末尾实例补位。每个批次由一个 GPU 缓冲消费，连续修改按区间合并。切换上下文后重建 RotorDraw 并重新上传。
-- [RotorDraw](src/main/java/dev/kansamu/instances/RotorDraw.java) 使用 OpenGL 3.3 的实例化索引绘制。[顶点着色器](src/main/resources/dev/kansamu/instances/rotor.vert) 采样绝对时间，持续旋转不需要逐帧重写变换。调用方持有着色器、目标、相机和材质状态。
+- [RotorDraw](src/main/java/dev/kansamu/instances/RotorDraw.java) 使用 OpenGL 3.3 的实例化索引绘制。[顶点着色器](src/main/templates/dev/kansamu/instances/rotor.vert) 采样绝对时间，持续旋转不需要逐帧重写变换。调用方持有着色器、目标、相机和材质状态。
 
 ## 已验证的范围
 

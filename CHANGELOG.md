@@ -1,3 +1,9 @@
+# Pyrion Kinetics 0.3.0 Beta 1
+
+- Updated how Iris tracks frames across the main and shadow passes.
+- Revised how workshop machines upload instance data to the GPU.
+- The client JAR includes Flywheel 1.0.7.
+
 # Pyrion Engine 0.2.0-alpha.3 · Kinetics 0.3.0-alpha.4
 
 首次独立源码预发布。主引擎是 Java 21 开发库，Kinetics 是可选的客户端适配模块。两者在同一提交中分别标注版本。本次提供源码和版本说明，未附可安装的 JAR、游戏素材、第三方模组或光影包。

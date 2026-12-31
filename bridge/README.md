@@ -1,6 +1,6 @@
 # Pyrion Engine · Kinetics 0.3.0-beta.1
 
-用于 Minecraft 1.21.1、NeoForge 21.1.268、内置 Flywheel 1.0.7。Create 可选，联测版本 6.0.11-346。本轮实测用 Iris 1.8.12、Sodium 0.6.13，以及 Complementary、BSL、Photon 和 MakeUp。主引擎 0.2.0-alpha.3 和游戏本体不需要替换。客户端适配在 bridge 单独构建。
+适用于 Minecraft 1.21.1、NeoForge 21.1.268。客户端 JAR 内置 Flywheel 1.0.7，Create 可选。Beta 1 已用 Create 6.0.11-346、Iris 1.8.12 和 Sodium 0.6.13 检查客户端加载。下方各项性能数据来自旧版测试。
 
 ## 使用
 
@@ -20,15 +20,16 @@ RTX 4070 SUPER，1080p，13 区块，首圈 42 秒。BSL 110.3 → 132.6 FPS，M
 
 [注册与诊断](src/main/java/dev/kansamu/link/FlywheelLink.java) 在注册表冻结前接入 [PyrionBackend](src/main/java/dev/kansamu/link/iris/backend/PyrionBackend.java)。后端优先级 1500。[WorkshopDraws](src/main/java/dev/kansamu/link/iris/backend/WorkshopDraws.java) 使用 Flywheel 原有的实例、灯光和引擎。按材质维护两个绘制队列，按需创建透明缓冲，资源归每个世界所有。网格字节数以池类型决定，避免影响其他后端。阴影阶段只在 Pyrion 生效时调度。绘制遇到无效程序时触发 Flywheel 回退，撤销本层的程序引用。
 
-着色器拼接、Iris 的材质与程序访问、扩展顶点、Create 适配和 GLSL 基于 [Iris Flywheel Compat 的 NeoForge 源码](https://github.com/leon-o/iris-flw-compat/tree/7fda97ddadfa62cd79d1e1c00ee06a36957028e2) 移植，保留[上游 MIT 许可](src/main/resources/META-INF/licenses/iris-flywheel-compat.txt)。该提交的 gradle.properties 为 2.3.0，实测对照为原插件发行包 2.4.0。详情另见 [Flywheel 复用记录](flywheel-reuse.md)。不嵌套第三方 JAR，不包含原插件入口、独立配置页面、替换棋盘格纹理及可选的 Flywheel 副本。
+着色器拼接、Iris 的材质与程序访问、扩展顶点、Create 适配和 GLSL 基于 [Iris Flywheel Compat 的 NeoForge 源码](https://github.com/leon-o/iris-flw-compat/tree/7fda97ddadfa62cd79d1e1c00ee06a36957028e2) 移植，保留[上游 MIT 许可](src/main/templates/META-INF/licenses/iris-flywheel-compat.txt)。该提交的 gradle.properties 为 2.3.0，实测对照为原插件发行包 2.4.0。详情另见 [Flywheel 复用记录](flywheel-reuse.md)。Kinetics 内嵌 Flywheel 1.0.7，不包含原兼容插件的入口和独立配置页面。
 
 ## 构建
 
 在 Pyrion-Engine 根目录运行。编译只引用 Create 及其中的 Flywheel 和 Ponder、本地 Iris 及其解析器和 Sodium。光影 API 目录默认 build/p1-packs/mods，可用 -PshaderApi 指定。bench/packs.ps1 是本地对照组工具，会额外准备原插件作基线。
 
 ```powershell
-$api='D:\Minecraft-1.21.1-Mod\.gradle\pyrion-api'
-.\gradlew.bat --offline "-PcreateApi=$api" :bridge:build :bridge:benchClasses
+$api = "C:\deps\create"
+$shaders = "C:\deps\shaders"
+.\gradlew.bat "-PcreateApi=$api" "-PshaderApi=$shaders" :bridge:check :bridge:build :bridge:benchClasses
 .\bench\profile.ps1
 ```
 
